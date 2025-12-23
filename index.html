@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ads Watch App (One Type)</title>
+  
+  <!-- Google AdSense Script (Added here) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8972959371576425"
+     crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg: #0f1220; --panel: #171a2f; --accent: #6be0a0; --text: #e9ecf5; --muted: #9aa3b2;
+      --danger: #ff6b6b; --warn: #f7b733; --info: #33a1fd;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background: var(--bg); color: var(--text); }
+    header { padding: 14px 16px; background: #121530; border-bottom: 1px solid #24284a; display:flex; align-items:center; justify-content:space-between; position: sticky; top:0; z-index: 10; }
+    header h1 { margin:0; font-size: 18px; }
+    .coins { font-weight: 600; color: var(--accent); }
+    .container { max-width: 880px; margin: 18px auto 100px; padding: 0 16px; }
+    .grid { display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media(min-width: 720px){ .grid { grid-template-columns: 1.2fr 0.8fr; } }
+    .card { background: var(--panel); border: 1px solid #24284a; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    button {
+      background: #22264a; color: var(--text); border: 1px solid #2c315d; border-radius: 10px;
+      padding: 10px 12px; cursor: pointer; font-weight: 600;
+    }
+    button.primary { background: var(--accent); color: #0c0f1c; border-color: #5bd494; }
+    button.warn { background: var(--warn); color: #10121e; border-color: #d9a21e; }
+    button.danger { background: var(--danger); color: #10121e; border-color: #e35b5b; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .list { display:flex; flex-direction:column; gap: 8px; }
+    .item { display:flex; align-items:center; justify-content:space-between; background:#131637; border:1px solid #24284a; border-radius:10px; padding:10px; }
+    .item .title { font-weight:600; }
+    .item .sub { font-size:12px; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: #101226; border: 1px solid #24284a; color: var(--text);
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; display:none;
+    }
+    .modal-backdrop {
+      position: fixed; inset:0; background: rgba(7,9,20,0.75); display:none; align-items:center; justify-content:center; z-index: 50;
+    }
+    .modal {
+      width: min(560px, 92vw); background: var(--panel); border: 1px solid #2c315d; border-radius: 14px; padding: 14px;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .adbox {
+      background:#0e1126; border:1px dashed #334; border-radius:10px; padding:12px; min-height: 160px; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center;
+    }
+    .progress {
+      width: 100%; height:8px; background:#0b0e1f; border:1px solid #23284a; border-radius: 999px; overflow:hidden;
+    }
+    .bar { height:100%; width:0%; background: linear-gradient(90deg, #5bd494, #33a1fd); transition: width 0.25s linear; }
+    .consent {
+      position: fixed; bottom:0; left:0; right:0; background:#101226; border-top:1px solid #24284a; padding: 12px 14px; display:none; z-index: 40;
+    }
+    .consent p { margin:0 0 8px; font-size: 13px; color: var(--muted); }
+    .banner-slot {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0f1224; border-top: 1px solid #24284a; padding: 8px 12px; display:flex; align-items:center; justify-content:center; gap:10px; z-index: 30;
+    }
+    .banner {
+      width: 320px; height: 50px; background:#1a1f44; border:1px solid #2c315d; border-radius:8px; display:flex; align-items:center; justify-content:center;
+      font-size: 13px; color: var(--muted);
+    }
+    /* Google Ad Style adjustments */
+    .google-ad-container {
+        text-align: center;
+        overflow: hidden;
+        min-height: 100px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ads Watch</h1>
+    <div class="coins">Coins: <span id="coins">0</span></div>
+  </header>
+
+  <div class="container">
+    
+    <!-- ADDED: Google AdSense Unit inside a Card -->
+    <div class="card google-ad-container">
+        <h2>Sponsored Ad</h2>
+        <!-- Display ads 1 -->
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-8972959371576425"
+             data-ad-slot="3344737610"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>
+             (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+    </div>
+    <!-- End Google AdSense -->
+
+    <div class="grid">
+      <div class="card">
+        <h2>Controls</h2>
+        <div class="row">
+          <button class="primary" id="btnRewarded">Watch rewarded ad (+10)</button>
+          <button class="warn" id="btnInterstitial">Show interstitial</button>
+          <button id="btnMute">Mute</button>
+          <button id="btnUnmute">Unmute</button>
+        </div>
+        <p class="meta" id="cooldowns"></p>
+      </div>
+
+      <div class="card">
+        <h2>Analytics (log)</h2>
+        <div class="list" id="logs"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Available ads (mock)</h2>
+      <div class="list" id="adList"></div>
+    </div>
+  </div>
+
+  <!-- Consent -->
+  <div class="consent" id="consent">
+    <p>We use cookies and local storage to personalize content and measure ad performance. Continue?</p>
+    <div class="row">
+      <button class="primary" id="consentAccept">Accept</button>
+      <button class="danger" id="consentDecline">Decline</button>
+    </div>
+  </div>
+
+  <!-- Banner -->
+  <div class="banner-slot" id="bannerSlot">
+    <div class="banner" id="banner">Banner Ad (320x50)</div>
+    <button id="bannerRefresh">Refresh banner</button>
+  </div>
+
+  <!-- Modal for ad -->
+  <div class="modal-backdrop" id="adModal">
+    <div class="modal">
+      <h3 id="adTitle">Ad</h3>
+      <div class="adbox">
+        <div id="adCreative">Mock creative: tap anywhere to simulate click</div>
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+        <div class="meta" id="adTimer">00:00</div>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button id="adClose">Close</button>
+        <button id="adSkip" class="danger">Skip</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  // Config
+  const REWARDED_DURATION_MS = 12000;
+  const INTERSTITIAL_DURATION_MS = 6000;
+  const SKIP_AVAILABLE_MS = 5000;
+  const BANNER_ROTATION_MS = 15000;
+  const COOLDOWN_REWARDED_MS = 10000;
+  const COOLDOWN_INTERSTITIAL_MS = 8000;
+
+  const state = {
+    coins: 0,
+    consent: null,
+    muted: false,
+    lastRewardedAt: 0,
+    lastInterstitialAt: 0,
+    currentAd: null,
+    logs: []
+  };
+
+  const ads = [
+    { id:"ad_r1", type:"rewarded", title:"Rewarded • 12s • +10 coins", duration: REWARDED_DURATION_MS, reward: 10 },
+    { id:"ad_i1", type:"interstitial", title:"Interstitial • 6s", duration: INTERSTITIAL_DURATION_MS },
+    { id:"ad_b1", type:"banner", title:"Banner • 320x50", duration: 0 },
+  ];
+
+  // Elements
+  const elCoins = document.getElementById('coins');
+  const elLogs = document.getElementById('logs');
+  const elAdList = document.getElementById('adList');
+  const elConsent = document.getElementById('consent');
+  const elBannerSlot = document.getElementById('bannerSlot');
+  const elBanner = document.getElementById('banner');
+  const elBannerRefresh = document.getElementById('bannerRefresh');
+  const elCool = document.getElementById('cooldowns');
+  const elToast = document.getElementById('toast');
+  const btnRewarded = document.getElementById('btnRewarded');
+  const btnInterstitial = document.getElementById('btnInterstitial');
+  const btnMute = document.getElementById('btnMute');
+  const btnUnmute = document.getElementById('btnUnmute');
+
+  const modal = document.getElementById('adModal');
+  const adTitle = document.getElementById('adTitle');
+  const adCreative = document.getElementById('adCreative');
+  const progressBar = document.getElementById('progressBar');
+  const adTimer = document.getElementById('adTimer');
+  const adClose = document.getElementById('adClose');
+  const adSkip = document.getElementById('adSkip');
+
+  // Utils
+  const now = () => Date.now();
+  function toast(msg){
+    elToast.textContent = msg;
+    elToast.style.display = 'block';
+    setTimeout(()=> elToast.style.display='none', 2200);
+  }
+  function log(event, data = {}){
+    const time = new Date().toLocaleTimeString();
+    const entry = { time, event, ...data };
+    state.logs.unshift(entry);
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `<div><div class="title">${event}</div><div class="sub">${JSON.stringify(data)}</div></div><div class="sub">${time}</div>`;
+    elLogs.prepend(div);
+    // Console for dev
+    console.log('[analytics]', event, data);
+  }
+  function setCoins(v){ state.coins = v; elCoins.textContent = v; }
+
+  // Consent
+  function initConsent(){
+    const saved = localStorage.getItem('consent');
+    state.consent = saved === null ? null : (saved === 'true');
+    if(state.consent === null){
+      elConsent.style.display = 'block';
+      log('consent_shown');
+    } else {
+      elConsent.style.display = 'none';
+    }
+  }
+  document.getElementById('consentAccept').onclick = ()=>{
+    state.consent = true; localStorage.setItem('consent','true');
+    elConsent.style.display = 'none';
+    log('consent_accepted');
+    toast('Consent accepted');
+  };
+  document.getElementById('consentDecline').onclick = ()=>{
+    state.consent = false; localStorage.setItem('consent','false');
+    elConsent.style.display = 'none';
+    log('consent_declined');
+    toast('Consent declined');
+  };
+
+  // Banner rotation
+  let bannerIndex = 0;
+  function renderBanner(){
+    const label = `Banner creative #${bannerIndex+1}`;
+    elBanner.textContent = label;
+    log('banner_impression', { creative: label });
+    bannerIndex = (bannerIndex + 1) % 3;
+  }
+  elBannerRefresh.onclick = ()=>{
+    renderBanner();
+    log('banner_click');
+    toast('Banner refreshed');
+  }
+  setInterval(()=> renderBanner(), BANNER_ROTATION_MS);
+
+  // List
+  function renderList(){
+    elAdList.innerHTML = '';
+    ads.forEach(a=>{
+      const row = document.createElement('div');
+      row.className = 'item';
+      row.innerHTML = `
+        <div>
+          <div class="title">${a.title}</div>
+          <div class="sub">ID: ${a.id} • Type: ${a.type}</div>
+        </div>
+        <button>Serve</button>
+      `;
+      row.querySelector('button').onclick = ()=> serveAd(a.type);
+      elAdList.appendChild(row);
+    });
+  }
+
+  // Cooldowns
+  function renderCooldowns(){
+    const rLeft = Math.max(0, COOLDOWN_REWARDED_MS - (now() - state.lastRewardedAt));
+    const iLeft = Math.max(0, COOLDOWN_INTERSTITIAL_MS - (now() - state.lastInterstitialAt));
+    const rText = rLeft ? `Rewarded ready in ${(rLeft/1000).toFixed(1)}s` : 'Rewarded ready';
+    const iText = iLeft ? `Interstitial ready in ${(iLeft/1000).toFixed(1)}s` : 'Interstitial ready';
+    elCool.textContent = `${rText} • ${iText}`;
+    btnRewarded.disabled = !!rLeft;
+    btnInterstitial.disabled = !!iLeft;
+  }
+  setInterval(renderCooldowns, 250);
+
+  // Audio mute/unmute
+  btnMute.onclick = ()=>{ state.muted = true; log('mute'); toast('Muted'); };
+  btnUnmute.onclick = ()=>{ state.muted = false; log('unmute'); toast('Unmuted'); };
+
+  // Ad serving
+  function serveAd(type){
+    if(type === 'rewarded'){
+      if(now() - state.lastRewardedAt < COOLDOWN_REWARDED_MS){ toast('Rewarded cooling down'); return; }
+      showAd({ type, duration: REWARDED_DURATION_MS, reward: 10, title: 'Rewarded Ad' });
+      state.lastRewardedAt = now();
+    } else if(type === 'interstitial'){
+      if(now() - state.lastInterstitialAt < COOLDOWN_INTERSTITIAL_MS){ toast('Interstitial cooling down'); return; }
+      showAd({ type, duration: INTERSTITIAL_DURATION_MS, title: 'Interstitial Ad' });
+      state.lastInterstitialAt = now();
+    } else if(type === 'banner'){
+      renderBanner();
+      toast('Banner served');
+    }
+  }
+
+  function showAd(cfg){
+    state.currentAd = { ...cfg, startedAt: now(), skipped:false, clicked:false };
+    adTitle.textContent = `${cfg.title} • ${Math.round(cfg.duration/1000)}s`;
+    adCreative.textContent = `Mock creative (${cfg.type}). Tap to simulate click. ${state.muted ? '[Muted]' : '[Sound on]'}`;
+    progressBar.style.width = '0%';
+    adTimer.textContent = '00:00';
+    adSkip.disabled = true;
+    modal.style.display = 'flex';
+    log('ad_impression', { type: cfg.type, duration_ms: cfg.duration });
+
+    let t = 0, total = cfg.duration, tick = 250;
+    const started = now();
+    const interval = setInterval(()=>{
+      t = now() - started;
+      const pct = Math.min(
